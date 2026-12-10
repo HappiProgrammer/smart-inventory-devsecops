@@ -16,8 +16,9 @@ def create_app(config_class=Config):
     migrate.init_app(app, db)
 
     from src import models as _models
-    from src.routes import products_bp
+    from src.routes import orders_bp, products_bp
 
+    app.register_blueprint(orders_bp)
     app.register_blueprint(products_bp)
 
     @app.get("/api/health")
