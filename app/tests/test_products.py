@@ -57,3 +57,135 @@ def test_delete_product(client):
 
     assert response.status_code == 204
     assert client.get(f"/api/products/{product_id}").status_code == 404
+
+
+def test_update_product(client):
+    product = client.post("/api/products", json=valid_product()).get_json()
+
+    updated_data = {
+        "name": "Updated Laptop",
+        "sku": "LAP-002",
+        "description": "Updated description",
+        "price": "1500.00",
+        "quantity": 20,
+    }
+
+    response = client.put(
+        f"/api/products/{product['id']}",
+        json=updated_data,
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["name"] == "Updated Laptop"
+    assert response.get_json()["price"] == "1500.00"
+    assert response.get_json()["quantity"] == 20
+
+
+def test_update_product_with_duplicate_sku_returns_conflict(client):
+    first = client.post(
+        "/api/products",
+        json=valid_product(),
+    ).get_json()
+
+    second_data = valid_product()
+    second_data["sku"] = "LAP-002"
+
+    second = client.post(
+        "/api/products",
+        json=second_data,
+    ).get_json()
+
+    update_data = valid_product()
+    update_data["sku"] = first["sku"]
+
+    response = client.put(
+        f"/api/products/{second['id']}",
+        json=update_data,
+    )
+
+    assert response.status_code == 409
+
+
+def test_update_nonexistent_product(client):
+    response = client.put(
+        "/api/products/9999",
+        json=valid_product(),
+    )
+
+    assert response.status_code == 404
+
+
+def test_delete_nonexistent_product(client):
+    response = client.delete("/api/products/9999")
+
+    assert response.status_code == 404
+
+
+def test_create_product_reject_non_json_content(client):
+    response = client.post(
+        "/api/products",
+        data="name=Laptop",
+        content_type="text/plain",
+    )
+
+    assert response.status_code == 415
+
+
+def test_update_product_reject_non_json_content(client):
+    product = client.post(
+        "/api/products",
+        json=valid_product(),
+    ).get_json()
+
+    response = client.put(
+        f"/api/products/{product['id']}",
+        data="name=Updated",
+        content_type="text/plain",
+    )
+
+    assert response.status_code == 415
+
+
+def test_create_product_rejects_unkown_fields(client):
+    product = valid_product()
+    product["unexpected"] = "value"
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
+
+
+def test_create_product_rejects_invalid_price(client):
+    product = valid_product()
+    product["price"] = "not-a-number"
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
+
+
+def test_create_product_rejects_price_with_more_than_two_decimals(client):
+    product = valid_product()
+    product["price"] = "1250.123"
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
+
+
+def test_create_product_rejects_boolean_quantity(client):
+    product = valid_product()
+    product["quantity"] = True
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
+
+
+def test_create_product_rejects_empty_name(client):
+    product = valid_product()
+    product["name"] = "  "
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
