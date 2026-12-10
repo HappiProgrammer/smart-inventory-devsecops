@@ -2,22 +2,64 @@
 .env
 .env.*
 !.env.example
+.envrc
 *.pem
 *.key
+.pypirc
 secrets/
 secrets.yaml
 
-# Python
+# Python bytecode and caches
 __pycache__/
 *.py[cod]
 *.pyo
+*.so
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.pyre/
+.pytype/
+.hypothesis/
 .coverage
+.coverage.*
 htmlcov/
+.tox/
+.nox/
+*.egg-info/
+.installed.cfg
+
+# Python environments
 .venv/
 venv/
 env/
+ENV/
+env.bak/
+venv.bak/
+.pdm-python
+.pdm-build/
+.pixi/
+__pypackages__/
+conda-meta/
+
+# Python packaging and builds
+build/
+dist/
+wheels/
+.eggs/
+*.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Flask
+instance/
+.webassets-cache
+
+# Databases
+*.sqlite
+*.sqlite3
+db.sqlite3
+db.sqlite3-journal
 
 # Docker
 .docker/
@@ -48,3 +90,16 @@ desktop.ini
 *.log
 tmp/
 temp/
+tempCodeRunnerFile.py
+
+# Documentation build artifacts
+docs/_build/
+site/
+
+# Jupyter
+.ipynb_checkpoints
+
+# Other development tools
+.cache/
+.ruff_cache/
+.streamlit/secrets.toml
