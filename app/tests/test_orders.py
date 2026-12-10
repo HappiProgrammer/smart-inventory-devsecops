@@ -1,9 +1,3 @@
-from decimal import Decimal
-
-from src import db
-from src.models import Order, Product
-
-
 def create_test_product(client, quantity=10):
     response = client.post(
         "/api/products",
@@ -38,9 +32,7 @@ def test_create_order_and_deduct_stock(client):
     assert response.status_code == 201
     assert response.get_json()["status"] == "pending"
 
-    updated_product = client.get(
-        f"/api/products/{product['id']}"
-    ).get_json()
+    updated_product = client.get(f"/api/products/{product['id']}").get_json()
 
     assert updated_product["quantity"] == 7
 
@@ -63,9 +55,7 @@ def test_order_rejects_insufficient_stock(client):
 
     assert response.status_code == 409
 
-    updated_product = client.get(
-        f"/api/products/{product['id']}"
-    ).get_json()
+    updated_product = client.get(f"/api/products/{product['id']}").get_json()
 
     assert updated_product["quantity"] == 2
 
@@ -90,7 +80,6 @@ def test_order_rejects_nonexisten_product(client):
 def test_cancel_order_restores_stock(client):
     product = create_test_product(client, quantity=10)
 
-
     created_order = client.post(
         "/api/orders",
         json={
@@ -106,16 +95,12 @@ def test_cancel_order_restores_stock(client):
 
     order_id = created_order.get_json()["id"]
 
-    cancelled_order = client.post(
-        f"/api/orders/{order_id}/cancel"
-    )
+    cancelled_order = client.post(f"/api/orders/{order_id}/cancel")
 
     assert cancelled_order.status_code == 200
     assert cancelled_order.get_json()["status"] == "cancelled"
 
-    updated_product = client.get(
-        f"/api/products/{product['id']}"
-    ).get_json()
+    updated_product = client.get(f"/api/products/{product['id']}").get_json()
 
     assert updated_product["quantity"] == 10
 
@@ -143,9 +128,7 @@ def test_cancelling_order_twice_does_not_restore_stock_twice(client):
 
     assert second_cancel.status_code == 200
 
-    updated_product = client.get(
-        f"/api/products/{product['id']}"
-    ).get_json()
+    updated_product = client.get(f"/api/products/{product['id']}").get_json()
 
     assert updated_product["quantity"] == 10
 

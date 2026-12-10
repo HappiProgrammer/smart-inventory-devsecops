@@ -1,8 +1,6 @@
 import pytest
 
 from src import create_app, db
-from src.models import Order, OrderItem, Product
-
 
 
 class TestConfig:

@@ -18,30 +18,29 @@ orders_bp = Blueprint("orders", __name__, url_prefix="/api/orders")
 
 def order_to_dict(order):
     return {
-         "id": order.id,
-         "customer_name": order.customer_name,
-         "status": order.status,
-         "created_at": order.created_at.isoformat(),
-         "items": [
-             {
-                 "product_id": item.product_id,
-                 "product_name": item.product.name,
-                 "sku": item.product.sku,
-                 "quantity": item.quantity,
-                 "unit_price": str(item.unit_price),
-             }
-             for item in order.items
-         ],
+        "id": order.id,
+        "customer_name": order.customer_name,
+        "status": order.status,
+        "created_at": order.created_at.isoformat(),
+        "items": [
+            {
+                "product_id": item.product_id,
+                "product_name": item.product.name,
+                "sku": item.product.sku,
+                "quantity": item.quantity,
+                "unit_price": str(item.unit_price),
+            }
+            for item in order.items
+        ],
     }
 
 
 @orders_bp.get("")
 def list_orders():
-    orders = db.session.scalars(
-        select(Order).order_by(Order.id.desc())
-    ).all()
+    orders = db.session.scalars(select(Order).order_by(Order.id.desc())).all()
 
     return jsonify([order_to_dict(order) for order in orders]), 200
+
 
 @orders_bp.post("")
 def create_order_route():
@@ -77,9 +76,10 @@ def get_order(order_id):
 
     return jsonify(order_to_dict(order)), 200
 
+
 @orders_bp.post("/<int:order_id>/cancel")
 def cancel_order_route(order_id):
-    try: 
+    try:
         order = cancel_order(order_id)
         return jsonify(order_to_dict(order)), 200
 
