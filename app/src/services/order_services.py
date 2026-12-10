@@ -76,9 +76,7 @@ def create_order(customer_name, items):
             product = products_by_id.get(product_id)
 
             if product is None:
-                raise ProductNotFoundError(
-                    f"Product {product_id} was not found."
-                )
+                raise ProductNotFoundError(f"Product {product_id} was not found.")
 
             if product.quantity < quantity:
                 raise InsufficientStockError(
@@ -117,9 +115,7 @@ def create_order(customer_name, items):
 def cancel_order(order_id):
     try:
         order = db.session.scalar(
-            select(Order)
-            .where(Order.id == order_id)
-            .with_for_update()
+            select(Order).where(Order.id == order_id).with_for_update()
         )
 
         if order is None:
@@ -129,9 +125,7 @@ def cancel_order(order_id):
             return order
 
         if order.status == "completed":
-            raise InvalidOrderStatusError(
-                "Completed orders cannot be cancelled."
-            )
+            raise InvalidOrderStatusError("Completed orders cannot be cancelled.")
 
         product_ids = [item.product_id for item in order.items]
 
@@ -148,9 +142,7 @@ def cancel_order(order_id):
             product = products_by_id.get(item.product_id)
 
             if product is None:
-                raise ProductNotFoundError(
-                    f"Product {item.product_id} was not found."
-                )
+                raise ProductNotFoundError(f"Product {item.product_id} was not found.")
 
             product.quantity += item.quantity
 

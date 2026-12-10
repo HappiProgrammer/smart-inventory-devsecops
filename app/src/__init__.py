@@ -15,7 +15,7 @@ def create_app(config_class=Config):
     db.init_app(app)
     migrate.init_app(app, db)
 
-    from src import models as _models
+    import src.models  # noqa: F401
     from src.routes import orders_bp, products_bp
 
     app.register_blueprint(orders_bp)
