@@ -1,3 +1,10 @@
+import pytest
+
+from src import db
+from src.models import Order
+from src.services.order_services import OrderValidationError, create_order
+
+
 def create_test_product(client, quantity=10):
     response = client.post(
         "/api/products",
@@ -177,3 +184,68 @@ def test_list_order(client):
 
     assert response.status_code == 200
     assert len(response.get_json()) == 1
+
+
+@pytest.mark.parametrize(
+    ("customer_name", "items", "expected_error"),
+    [
+        ("", [{"product_id": 1, "quantity": 1}], "Customer name is required."),
+        ("John", [], "At least one order item is required."),
+        ("John", "invalid", "At least one order item is required."),
+        ("John", [None], "Each order item must be an object."),
+        (
+            "John",
+            [{"product_id": True, "quantity": 1}],
+            "Product ID must be an integer.",
+        ),
+        (
+            "John",
+            [{"product_id": 1, "quantity": True}],
+            "Quantity must be an integer.",
+        ),
+        (
+            "John",
+            [{"product_id": 0, "quantity": 1}],
+            "Product ID and quantity must be greater than zero.",
+        ),
+        (
+            "John",
+            [{"product_id": 1, "quantity": 0}],
+            "Product ID and quantity must be greater than zero.",
+        ),
+        (
+            "John",
+            [
+                {"product_id": 1, "quantity": 1},
+                {"product_id": 1, "quantity": 2},
+            ],
+            "A product cannot appear more than once in an order.",
+        ),
+    ],
+)
+def test_create_order_rejects_invalid_input(app, customer_name, items, expected_error):
+    with app.app_context():
+        with pytest.raises(OrderValidationError, match=expected_error):
+            create_order(customer_name, items)
+
+
+def test_cancel_completed_order_is_rejected(client):
+    product = create_test_product(client)
+
+    order = client.post(
+        "/api/orders",
+        json={
+            "customer_name": "John Doe",
+            "items": [{"product_id": product["id"], "quantity": 1}],
+        },
+    ).get_json()
+
+    with client.application.app_context():
+        existing_order = db.session.get(Order, order["id"])
+        existing_order.status = "completed"
+        db.session.commit()
+
+    response = client.post(f"/api/orders/{order['id']}/cancel")
+
+    assert response.status_code == 409
+    assert "Completed orders cannot be cancelled." in response.get_json()["error"]
