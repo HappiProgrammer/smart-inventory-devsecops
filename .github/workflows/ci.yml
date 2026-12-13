@@ -1,3 +1,4 @@
+
 name: Smart Inventory CI
 
 on:
@@ -18,9 +19,9 @@ concurrency:
 
 jobs:
   test-and-build:
-    name: Lint, Test and Build
+    name: Lint, Test, Security Audit and Build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     services:
       postgres:
@@ -55,6 +56,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r app/requirements-dev.txt
+
+      - name: Install pip-audit
+        run: python -m pip install pip-audit==2.10.1
+
+      - name: Audit Python dependencies
+        run: python -m pip_audit -r app/requirements-dev.txt
 
       - name: Run Ruff
         run: python -m ruff check app/
