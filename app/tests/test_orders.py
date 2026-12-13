@@ -300,3 +300,65 @@ def test_create_order_rolls_back_when_later_item_has_insufficient_stock(client):
     orders_response = client.get("/api/orders")
     assert orders_response.status_code == 200
     assert orders_response.get_json() == []
+
+
+def test_create_order_rejects_non_json_content(client):
+    response = client.post(
+        "/api/orders",
+        data="customer_name=John",
+        content_type="text/plain",
+    )
+
+    assert response.status_code == 415
+    assert response.get_json()["error"] == (
+        "Content-Type must be application/json."
+    )
+
+
+def test_create_order_rejects_non_object_json(client):
+    response = client.post(
+        "/api/orders",
+        json=["invalid"],
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == (
+        "Request body must be a JSON object."
+    )
+
+
+def test_create_order_rejects_invalid_input_through_api(client):
+    response = client.post(
+        "/api/orders",
+        json={
+            "customer_name": "",
+            "items": [{"product_id": 1, "quantity": 1}],
+        },
+    )
+
+    assert response.status_code == 400
+
+
+def test_create_order_returns_not_found_for_missing_product(client):
+    response = client.post(
+        "/api/orders",
+        json={
+            "customer_name": "John Doe",
+            "items": [{"product_id": 9999, "quantity": 1}],
+        },
+    )
+
+    assert response.status_code == 404
+
+
+def test_get_nonexistent_order(client):
+    response = client.get("/api/orders/9999")
+
+    assert response.status_code == 404
+    assert response.get_json()["error"] == "Order not found."
+
+
+def test_cancel_nonexistent_order(client):
+    response = client.post("/api/orders/9999/cancel")
+
+    assert response.status_code == 404
