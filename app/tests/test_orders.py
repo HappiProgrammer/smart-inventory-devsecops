@@ -249,3 +249,54 @@ def test_cancel_completed_order_is_rejected(client):
 
     assert response.status_code == 409
     assert "Completed orders cannot be cancelled." in response.get_json()["error"]
+
+
+def test_create_order_rolls_back_when_later_item_has_insufficient_stock(client):
+    first_product = create_test_product(client, quantity=10)
+
+    second_response = client.post(
+        "/api/products",
+        json={
+            "name": "Monitor",
+            "sku": "MON-002",
+            "description": "Test monitor",
+            "price": "250.00",
+            "quantity": 1,
+        },
+    )
+    assert second_response.status_code == 201
+    second_product = second_response.get_json()
+
+    response = client.post(
+        "/api/orders",
+        json={
+            "customer_name": "John Doe",
+            "items": [
+                {
+                    "product_id": first_product["id"],
+                    "quantity": 3,
+                },
+                {
+                    "product_id": second_product["id"],
+                    "quantity": 5,
+                },
+            ],
+        },
+    )
+
+    assert response.status_code == 409
+
+    first_updated = client.get(
+        f"/api/products/{first_product['id']}"
+    ).get_json()
+
+    second_updated = client.get(
+        f"/api/products/{second_product['id']}"
+    ).get_json()
+
+    assert first_updated["quantity"] == 10
+    assert second_updated["quantity"] == 1
+
+    orders_response = client.get("/api/orders")
+    assert orders_response.status_code == 200
+    assert orders_response.get_json() == []

@@ -5,7 +5,7 @@ from src import create_app, db
 
 class TestConfig:
     TESTING = True
-    SECRETE_KEY = "test-only-secret"
+    SECRET_KEY = "test-only-secret"
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
