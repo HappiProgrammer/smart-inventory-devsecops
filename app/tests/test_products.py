@@ -189,3 +189,73 @@ def test_create_product_rejects_empty_name(client):
     response = client.post("/api/products", json=product)
 
     assert response.status_code == 400
+
+
+def test_create_product_rejects_non_object_json(client):
+    response = client.post("/api/products", json=["invalid"])
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == (
+        "Request body must be a JSON object."
+    )
+
+
+def test_create_product_rejects_missing_required_fields(client):
+    response = client.post(
+        "/api/products",
+        json={"name": "Laptop"},
+    )
+
+    assert response.status_code == 400
+    assert "Missing fields:" in response.get_json()["error"]
+
+
+def test_create_product_rejects_invalid_description_type(client):
+    product = valid_product()
+    product["description"] = 123
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == (
+        "'description' must be a string or null."
+    )
+
+
+def test_create_product_rejects_invalid_price_type(client):
+    product = valid_product()
+    product["price"] = ["1250.00"]
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == (
+        "'price' must be a positive number."
+    )
+
+
+def test_create_product_rejects_zero_price(client):
+    product = valid_product()
+    product["price"] = "0"
+
+    response = client.post("/api/products", json=product)
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == (
+        "'price' must be greater than zero."
+    )
+
+
+def test_update_product_rejects_invalid_payload(client):
+    product = client.post(
+        "/api/products",
+        json=valid_product(),
+    ).get_json()
+
+    response = client.put(
+        f"/api/products/{product['id']}",
+        json={"name": "Updated Laptop"},
+    )
+
+    assert response.status_code == 400
+    assert "Missing fields:" in response.get_json()["error"]
