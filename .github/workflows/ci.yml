@@ -63,6 +63,12 @@ jobs:
       - name: Audit Python dependencies
         run: python -m pip_audit -r app/requirements-dev.txt
 
+      - name: Install Bandit
+        run: python -m pip install bandit==1.9.3
+
+      - name: Run Bandit SAST
+        run: python -m bandit -r app/src
+
       - name: Run Ruff
         run: python -m ruff check app/
 
