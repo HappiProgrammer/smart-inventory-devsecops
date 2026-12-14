@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/name: smart-inventory
     app.kubernetes.io/component: database
 spec:
-  serviceName: db
+  serviceName: smart-inventory-db-headless
   replicas: {{ .Values.database.replicas }}
   selector:
     matchLabels:
