@@ -4,6 +4,7 @@ useDefault = true
 [allowlist]
 description = "Exclude generated dependencies, caches, and build artifacts"
 paths = [
+    '''(^|/)\.env$''',
     '''(^|/)\.venv/''',
     '''(^|/)venv/''',
     '''(^|/)__pycache__/''',
