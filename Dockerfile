@@ -45,6 +45,7 @@ RUN python -m pip install \
     rm -rf /wheels
 
 COPY --chown=app:app app/src ./src
+COPY --chown=app:app app/migrations ./migrations
 
 USER app
 
