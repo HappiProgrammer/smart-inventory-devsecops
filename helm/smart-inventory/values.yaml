@@ -1,0 +1,44 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: smart-inventory-api
+  tag: k8s-test
+  pullPolicy: IfNotPresent
+
+api: 
+  enabled: false
+  replicas: 2
+  containerPort: 8000
+  service:
+    type: NodePort
+    port: 8000
+    nodePort: 30080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+
+database:
+  image: postgres:16.6-bookworm
+  replicas: 1
+  name: smart_inventory
+  existingSecret: smart-inventory-db
+  userKey: POSTGRES_USER
+  passwordKey: POSTGRES_PASSWORD
+  databasekey: POSTGRES_DB
+  storage:
+    size: 2Gi
+  resoursec:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+
+migration:
+  enabled: false
+  backoffLimit: 3

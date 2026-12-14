@@ -1,0 +1,6 @@
+apiVersion: v2
+name: smart-inventory
+description: Helm chart for the Smart Inventory and Order Management Platform
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
