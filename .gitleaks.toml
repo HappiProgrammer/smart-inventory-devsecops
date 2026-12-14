@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude generated dependencies, caches, and build artifacts"
+paths = [
+    '''(^|/)\.venv/''',
+    '''(^|/)venv/''',
+    '''(^|/)__pycache__/''',
+    '''(^|/)\.pytest_cache/''',
+    '''(^|/)\.ruff_cache/''',
+    '''(^|/)htmlcov/''',
+]
