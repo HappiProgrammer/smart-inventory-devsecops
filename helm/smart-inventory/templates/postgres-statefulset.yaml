@@ -77,7 +77,7 @@ spec:
     - metadata:
         name: postgres-data
       spec:
-        storageClassName: {{ .Values.database.storage.clasName }}
+        storageClassName: {{ .Values.database.storage.className }}
         accessModes:
           - ReadWriteOnce
         resources:
