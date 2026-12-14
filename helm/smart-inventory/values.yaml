@@ -6,7 +6,7 @@ image:
   tag: k8s-test
   pullPolicy: IfNotPresent
 
-api: 
+api:
   enabled: false
   replicas: 2
   containerPort: 8000
@@ -22,7 +22,6 @@ api:
       cpu: 500m
       memory: 512Mi
 
-
 database:
   image: postgres:16.6-bookworm
   replicas: 1
@@ -30,14 +29,16 @@ database:
   existingSecret: smart-inventory-db
   userKey: POSTGRES_USER
   passwordKey: POSTGRES_PASSWORD
-  databasekey: POSTGRES_DB
+  databaseKey: POSTGRES_DB
   storage:
     size: 2Gi
-  resoursec:
+  resources:
     requests:
       cpu: 100m
       memory: 128Mi
-
+    limits:
+      cpu: 500m
+      memory: 512Mi
 
 migration:
   enabled: false
