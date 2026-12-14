@@ -31,6 +31,7 @@ database:
   passwordKey: POSTGRES_PASSWORD
   databaseKey: POSTGRES_DB
   storage:
+    className: standard
     size: 2Gi
   resources:
     requests:
