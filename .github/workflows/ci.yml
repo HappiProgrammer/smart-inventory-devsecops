@@ -120,3 +120,40 @@ jobs:
           GITLEAKS_VERSION: 8.30.1
           GITLEAKS_ENABLE_COMMENTS: false
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  publish-ghcr:
+    name: Publish Docker Image to GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs:
+      - test-and-build
+      - secret-scan
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      GHCR_IMAGE: ghcr.io/happiprogrammer/smart-inventory-api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Build and push Docker image
+        run: |
+          docker buildx build \
+            --pull \
+            --push \
+            --tag "$GHCR_IMAGE:$GITHUB_SHA" \
+            --tag "$GHCR_IMAGE:latest" \
+            .
