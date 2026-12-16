@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smart-inventory
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://gihub.com/HappiProgrammer/smart-inventory-devsecops.git
+    targetRevision: main
+    path: helm/smart-inventory
+    helm:
+      releaseName: smart-inventory
+      values: |
+        api:
+          enabled: true
+        migration:
+          enabled: false
+
+
+  destination:
+    server: https://kuberbetes.default.svc
+    namespace: smart-inventory
+
+  syncPolicy:
+    syncOptions:
+      - CreateNameSpace=false
+      - Prune=false
+      - PruneLast=false
+      - RespectIgnoreDifference=true
