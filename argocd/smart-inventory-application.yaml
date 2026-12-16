@@ -1,3 +1,4 @@
+
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -9,7 +10,7 @@ spec:
   project: default
 
   source:
-    repoURL: https://gihub.com/HappiProgrammer/smart-inventory-devsecops.git
+    repoURL: https://github.com/HappiProgrammer/smart-inventory-devsecops.git
     targetRevision: main
     path: helm/smart-inventory
     helm:
@@ -20,14 +21,13 @@ spec:
         migration:
           enabled: false
 
-
   destination:
-    server: https://kuberbetes.default.svc
+    server: https://kubernetes.default.svc
     namespace: smart-inventory
 
   syncPolicy:
     syncOptions:
-      - CreateNameSpace=false
+      - CreateNamespace=false
       - Prune=false
       - PruneLast=false
-      - RespectIgnoreDifference=true
+      - RespectIgnoreDifferences=true
