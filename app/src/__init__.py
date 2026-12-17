@@ -1,8 +1,10 @@
+
 from flask import Flask
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 
 from src.config import Config
+from src.metrics import register_metrics
 
 db = SQLAlchemy()
 migrate = Migrate()
@@ -11,6 +13,7 @@ migrate = Migrate()
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+
     if not app.config.get("TESTING"):
         config_class.validate()
 
@@ -29,5 +32,7 @@ def create_app(config_class=Config):
             "status": "healthy",
             "service": "smart-inventory-api",
         }, 200
+
+    register_metrics(app)
 
     return app
