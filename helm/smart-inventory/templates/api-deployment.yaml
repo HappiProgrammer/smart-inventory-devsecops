@@ -35,6 +35,8 @@ spec:
               containerPort: {{ .Values.api.containerPort }}
               protocol: TCP
           env:
+            - name: PROMETHEUS_MULTIPROC_DIR
+              value: /tmp/prometheus-multiproc
             - name: SECRET_KEY
               valueFrom:
                 secretKeyRef:
