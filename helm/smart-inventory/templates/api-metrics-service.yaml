@@ -1,0 +1,21 @@
+
+{{- if .Values.api.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: smart-inventory-api-metrics
+  labels:
+    app.kubernetes.io/name: smart-inventory
+    app.kubernetes.io/component: api
+    release: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: smart-inventory
+    app.kubernetes.io/component: api
+  ports:
+    - name: metrics
+      port: 8000
+      targetPort: http
+      protocol: TCP
+{{- end }}
